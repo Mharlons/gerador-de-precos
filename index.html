@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Placa de preço — Farmácia Cibien</title>
+  <style>
+    :root {
+      --paper-width: 297mm;
+      --paper-height: 210mm;
+      --wine: #720b0f;
+      --red: #ff0b0b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #e9edf2;
+      color: #181818;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 350px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .panel {
+      background: #fff;
+      padding: 28px;
+      border-right: 1px solid #d7dce2;
+      box-shadow: 5px 0 22px rgba(0,0,0,.05);
+      z-index: 3;
+    }
+
+    .panel h1 {
+      margin: 0 0 8px;
+      font-size: 25px;
+    }
+
+    .panel .intro {
+      margin: 0 0 24px;
+      color: #626870;
+      line-height: 1.45;
+    }
+
+    label {
+      display: block;
+      margin: 17px 0 7px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    input, textarea {
+      width: 100%;
+      border: 1px solid #c8cdd4;
+      border-radius: 9px;
+      padding: 12px 13px;
+      font: inherit;
+      background: #fff;
+    }
+
+    input:focus, textarea:focus {
+      outline: 2px solid #b71924;
+      outline-offset: 1px;
+      border-color: transparent;
+    }
+
+    textarea {
+      min-height: 88px;
+      resize: vertical;
+    }
+
+    .buttons {
+      display: grid;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 9px;
+      padding: 13px 16px;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    #printButton {
+      background: #c91e29;
+      color: #fff;
+    }
+
+    #clearButton {
+      background: #e9edf2;
+      color: #222;
+    }
+
+    .tip {
+      margin-top: 18px;
+      padding: 12px;
+      background: #fff5f5;
+      border: 1px solid #ffd6d8;
+      border-radius: 9px;
+      font-size: 13px;
+      line-height: 1.4;
+      color: #6b2529;
+    }
+
+    .preview-area {
+      min-width: 0;
+      padding: 30px;
+      overflow: auto;
+    }
+
+    .preview-label {
+      max-width: 1100px;
+      margin: 0 auto 12px;
+      color: #646a73;
+      font-size: 14px;
+    }
+
+    .paper-viewport {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      width: 100%;
+    }
+
+    .paper-scaler {
+      position: relative;
+      flex: 0 0 auto;
+    }
+
+    .paper {
+      position: relative;
+      width: var(--paper-width);
+      height: var(--paper-height);
+      overflow: hidden;
+      background: #fff;
+      box-shadow: 0 16px 50px rgba(0,0,0,.22);
+      transform-origin: top left;
+    }
+
+    .background-art {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .logo {
+      position: absolute;
+      z-index: 1;
+      left: 50%;
+      top: 24mm;
+      width: 106mm;
+      max-height: 19mm;
+      object-fit: contain;
+      transform: translateX(-50%);
+    }
+
+    .dynamic-field {
+      position: absolute;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      width: 100%;
+      padding: 0 9mm;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+
+    #productOutput {
+      left: 0;
+      top: 68mm;
+      height: 28mm;
+      color: var(--wine);
+      font-size: 78px;
+      font-weight: 900;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    #priceOutput {
+      left: 0;
+      top: 104mm;
+      height: 43mm;
+      color: var(--red);
+      font-size: 125px;
+      font-weight: 900;
+      line-height: .95;
+      white-space: nowrap;
+      letter-spacing: -2px;
+    }
+
+    #priceOutput .currency {
+      font-size: .74em;
+      margin-right: .12em;
+      letter-spacing: -1px;
+    }
+
+    #noteOutput {
+      left: 0;
+      top: 151mm;
+      height: 18mm;
+      color: var(--wine);
+      font-size: 40px;
+      font-weight: 800;
+      line-height: 1.05;
+    }
+
+    @page {
+      size: A4 landscape;
+      margin: 0;
+    }
+
+    @media (max-width: 900px) {
+      .app { display: block; }
+      .panel { border-right: 0; border-bottom: 1px solid #d7dce2; }
+      .preview-area { padding: 18px 10px; }
+    }
+
+    @media print {
+      html, body {
+        width: var(--paper-width);
+        height: var(--paper-height);
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff;
+      }
+
+      .panel, .preview-label { display: none !important; }
+
+      .app, .preview-area, .paper-viewport, .paper-scaler {
+        display: block !important;
+        width: var(--paper-width) !important;
+        height: var(--paper-height) !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+
+      .paper {
+        width: var(--paper-width) !important;
+        height: var(--paper-height) !important;
+        transform: none !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="panel">
+      <h1>Criar placa de preço</h1>
+      <p class="intro">Digite os dados abaixo. A placa é atualizada automaticamente.</p>
+
+      <label for="productInput">Nome do produto</label>
+      <input id="productInput" type="text" maxlength="100" value="PRODUTO" autocomplete="off">
+
+      <label for="priceInput">Preço</label>
+      <input id="priceInput" type="text" maxlength="20" value="29,99" inputmode="decimal" autocomplete="off">
+
+      <label for="noteInput">Observação</label>
+      <textarea id="noteInput" maxlength="160">pix ou dinheiro</textarea>
+
+      <div class="buttons">
+        <button id="printButton" type="button">Imprimir placa</button>
+        <button id="clearButton" type="button">Limpar campos</button>
+      </div>
+
+      <div class="tip">
+        Na tela de impressão, confira: <strong>A4</strong>, <strong>paisagem</strong>, <strong>escala 100%</strong> e <strong>margens nenhuma</strong>.
+      </div>
+    </section>
+
+    <section class="preview-area">
+      <div class="preview-label">Pré-visualização da folha A4 horizontal</div>
+      <div class="paper-viewport" id="paperViewport">
+        <div class="paper-scaler" id="paperScaler">
+          <article class="paper" id="paper">
+            <img class="background-art" src="fundo.svg" alt="">
+            <img class="logo" src="logo-cibien.png" alt="Farmácia Cibien">
+            <div class="dynamic-field" id="productOutput"></div>
+            <div class="dynamic-field" id="priceOutput"></div>
+            <div class="dynamic-field" id="noteOutput"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const productInput = document.querySelector('#productInput');
+    const priceInput = document.querySelector('#priceInput');
+    const noteInput = document.querySelector('#noteInput');
+
+    const productOutput = document.querySelector('#productOutput');
+    const priceOutput = document.querySelector('#priceOutput');
+    const noteOutput = document.querySelector('#noteOutput');
+
+    const paper = document.querySelector('#paper');
+    const paperScaler = document.querySelector('#paperScaler');
+    const paperViewport = document.querySelector('#paperViewport');
+
+    function fitText(element, maximum, minimum) {
+      let size = maximum;
+      element.style.fontSize = `${size}px`;
+
+      while (
+        size > minimum &&
+        (element.scrollWidth > element.clientWidth || element.scrollHeight > element.clientHeight)
+      ) {
+        size -= 0.5;
+        element.style.fontSize = `${size}px`;
+      }
+    }
+
+    function parsePrice(rawValue) {
+      let raw = rawValue.trim().replace(/R\$/gi, '').replace(/\s/g, '');
+      if (!raw) return null;
+
+      if (raw.includes(',')) {
+        raw = raw.replace(/\./g, '').replace(',', '.');
+      }
+
+      raw = raw.replace(/[^0-9.-]/g, '');
+      const value = Number(raw);
+      return Number.isFinite(value) ? value : null;
+    }
+
+    function getFormattedAmount() {
+      const value = parsePrice(priceInput.value);
+      if (value === null) return '0,00';
+
+      return value.toLocaleString('pt-BR', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function updatePreview() {
+      productOutput.textContent = productInput.value.trim() || 'PRODUTO';
+      noteOutput.textContent = noteInput.value.trim();
+
+      priceOutput.replaceChildren();
+      const currency = document.createElement('span');
+      currency.className = 'currency';
+      currency.textContent = 'R$';
+      const amount = document.createElement('span');
+      amount.className = 'amount';
+      amount.textContent = getFormattedAmount();
+      priceOutput.append(currency, amount);
+
+      fitText(productOutput, 78, 24);
+      fitText(priceOutput, 125, 45);
+      fitText(noteOutput, 40, 16);
+    }
+
+    function normalizePriceInput() {
+      const value = parsePrice(priceInput.value);
+      if (value !== null) {
+        priceInput.value = value.toLocaleString('pt-BR', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
+      updatePreview();
+    }
+
+    function scalePreview() {
+      if (window.matchMedia('print').matches) return;
+
+      paper.style.transform = 'none';
+      paperScaler.style.width = '';
+      paperScaler.style.height = '';
+
+      const naturalWidth = paper.offsetWidth;
+      const naturalHeight = paper.offsetHeight;
+      const availableWidth = Math.max(280, paperViewport.clientWidth - 8);
+      const scale = Math.min(1, availableWidth / naturalWidth);
+
+      paper.style.transform = `scale(${scale})`;
+      paperScaler.style.width = `${naturalWidth * scale}px`;
+      paperScaler.style.height = `${naturalHeight * scale}px`;
+    }
+
+    productInput.addEventListener('input', updatePreview);
+    priceInput.addEventListener('input', updatePreview);
+    priceInput.addEventListener('blur', normalizePriceInput);
+    noteInput.addEventListener('input', updatePreview);
+
+    document.querySelector('#printButton').addEventListener('click', () => {
+      normalizePriceInput();
+      window.print();
+    });
+
+    document.querySelector('#clearButton').addEventListener('click', () => {
+      productInput.value = '';
+      priceInput.value = '';
+      noteInput.value = '';
+      updatePreview();
+      productInput.focus();
+    });
+
+    window.addEventListener('resize', scalePreview);
+    window.addEventListener('beforeprint', updatePreview);
+    window.addEventListener('afterprint', scalePreview);
+
+    document.fonts.ready.then(() => {
+      updatePreview();
+      scalePreview();
+    });
+  </script>
+</body>
+</html>
